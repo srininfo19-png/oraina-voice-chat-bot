@@ -173,51 +173,36 @@
     </div>
 
     <script>
-        // Replace with your actual Vapi.ai assistant ID and API key
-        const VAPI_API_KEY = 'afb14a5b-c533-45e3-a807-2671865eab49'; // Get this from Vapi.ai dashboard
-        const ASSISTANT_ID = 'ae2887a8-efb9-4250-a2d5-2ef7ec10af3f'; // Get this from Vapi.ai dashboard
+        // Replace with your actual Vapi.ai credentials
+        const VAPI_API_KEY = 'afb14a5b-c533-45e3-a807-2671865eab49';
+        const ASSISTANT_ID = 'ae2887a8-efb9-4250-a2d5-2ef7ec10af3f';
         
-        // Initialize Vapi
         const vapi = new Vapi(VAPI_API_KEY);
-        
         const voiceButton = document.getElementById('voiceButton');
         const statusDiv = document.getElementById('status');
         let isActive = false;
 
-        // Update status message
         function updateStatus(message, type = 'normal') {
             statusDiv.textContent = message;
             statusDiv.className = 'status';
-            if (type === 'active') {
-                statusDiv.classList.add('active');
-            } else if (type === 'error') {
-                statusDiv.classList.add('error');
-            }
+            if (type === 'active') statusDiv.classList.add('active');
+            else if (type === 'error') statusDiv.classList.add('error');
         }
 
-        // Start/Stop voice conversation
         voiceButton.addEventListener('click', async () => {
             if (!isActive) {
                 try {
                     updateStatus('Starting voice assistant...', 'active');
-                    
-                    // Start the call with your assistant
-                    await vapi.start(ASSISTANT_ID, {
-                        // Optional: Configure the assistant
-                        serverUrl: 'https://srininfo1994.app.n8n.cloud/webhook/vapi-knowledge-query',
-                        // You can add more configuration here
-                    });
-                    
+                    await vapi.start(ASSISTANT_ID);
                     isActive = true;
                     voiceButton.classList.add('active');
                     voiceButton.textContent = '🔴';
                     updateStatus('Listening... Speak now!', 'active');
                 } catch (error) {
-                    console.error('Error starting Vapi:', error);
+                    console.error('Error:', error);
                     updateStatus('Error: Could not start voice assistant', 'error');
                 }
             } else {
-                // Stop the call
                 vapi.stop();
                 isActive = false;
                 voiceButton.classList.remove('active');
@@ -226,14 +211,11 @@
             }
         });
 
-        // Listen to Vapi events
         vapi.on('call-start', () => {
-            console.log('Call started');
             updateStatus('Connected! Ask your question...', 'active');
         });
 
         vapi.on('call-end', () => {
-            console.log('Call ended');
             isActive = false;
             voiceButton.classList.remove('active');
             voiceButton.textContent = '🎤';
@@ -241,24 +223,21 @@
         });
 
         vapi.on('speech-start', () => {
-            console.log('User started speaking');
             updateStatus('Listening to your question...', 'active');
         });
 
         vapi.on('speech-end', () => {
-            console.log('User stopped speaking');
             updateStatus('Processing your question...', 'active');
         });
 
         vapi.on('message', (message) => {
-            console.log('Message:', message);
             if (message.type === 'transcript' && message.role === 'assistant') {
                 updateStatus('Assistant is responding...', 'active');
             }
         });
 
         vapi.on('error', (error) => {
-            console.error('Vapi error:', error);
+            console.error('Error:', error);
             updateStatus(`Error: ${error.message}`, 'error');
             isActive = false;
             voiceButton.classList.remove('active');
